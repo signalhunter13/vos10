@@ -90,7 +90,11 @@ export default function ModeMultiples() {
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <span>
+                  <div
+                    data-testid="multiples-run-button-wrapper"
+                    className="inline-flex"
+                    style={{ pointerEvents: "auto" }}
+                  >
                     <Button
                       data-testid="multiples-run-button"
                       className="rounded-full bg-[#1E3A8A] hover:bg-[#19357A]"
@@ -99,7 +103,7 @@ export default function ModeMultiples() {
                     >
                       Run
                     </Button>
-                  </span>
+                  </div>
                 </TooltipTrigger>
                 {runDisabled && (
                   <TooltipContent data-testid="multiples-run-disabled-tooltip" className="bg-slate-900 text-white">
