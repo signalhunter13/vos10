@@ -5,23 +5,40 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
-function statusBadge(locked) {
+function triStatusBadge({ locked, requiredMissing, confidence }) {
   if (locked) {
     return (
       <Badge
         data-testid="assumption-status-locked"
         className="bg-emerald-50 text-emerald-700 border border-emerald-200"
       >
-        Locked
+        🟢 Locked
       </Badge>
     );
   }
+
+  if (requiredMissing) {
+    return (
+      <Badge
+        data-testid="assumption-status-missing"
+        className="bg-rose-50 text-rose-700 border border-rose-200"
+      >
+        🔴 Missing
+      </Badge>
+    );
+  }
+
+  const lowConfidence = confidence != null && Number(confidence) < 0.4;
   return (
     <Badge
       data-testid="assumption-status-needs-review"
-      className="bg-amber-50 text-amber-800 border border-amber-200"
+      className={
+        lowConfidence
+          ? "bg-amber-50 text-amber-800 border border-amber-200"
+          : "bg-slate-50 text-slate-700 border border-slate-200"
+      }
     >
-      Needs review
+      🟡 Needs review
     </Badge>
   );
 }
