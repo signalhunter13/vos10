@@ -1844,6 +1844,33 @@ def build_dcf_workbook(project: dict, historicals: Historicals, assumptions: Ass
         "Terminal Value",
         "PV(Terminal)",
     ]
+
+
+@api_router.post("/projects/{project_id}/modes/{mode}/freeze")
+async def freeze_mode(project_id: str, mode: str, scenario: Optional[str] = None) -> Dict[str, Any]:
+    require_project_id(project_id)
+    mode_t = ensure_mode(mode)
+    scen = ensure_scenario(scenario)
+
+    assumptions = await get_assumptions(project_id, mode_t, scen)
+    # Simple semantic: freeze for this mode+scenario, set v1.0 the first time.
+    version = assumptions.model_version or "v1.0"
+
+    await db.assumptions.update_one(
+        {"project_id": project_id, "mode": mode_t, "scenario": scen},
+        {
+            "$set": {
+                "frozen": True,
+                "model_version": version,
+                "exported_at": now_iso(),
+                "updated_at": now_iso(),
+            }
+        },
+        upsert=True,
+    )
+
+    return {"status": "ok", "mode": mode_t, "scenario": scen, "frozen": True, "model_version": version}
+
     for i, lab in enumerate(labels):
         cell(ws_val, 3 + i, 1, lab, bold=True)
 
