@@ -851,6 +851,33 @@ async def update_project(project_id: str, payload: ProjectUpdate) -> Project:
             for scenario in ("base", "bull", "bear"):
                 groups = build_assumptions_template(mode, new_industry)  # type: ignore[arg-type]
 
+
+@api_router.get("/projects/{project_id}/modes/{mode}/gating")
+async def get_mode_gating(project_id: str, mode: str, scenario: Optional[str] = None) -> Dict[str, Any]:
+    require_project_id(project_id)
+    mode_t = ensure_mode(mode)
+    scen = ensure_scenario(scenario)
+
+    assumptions = await get_assumptions(project_id, mode_t, scen)
+
+    prog = required_progress(assumptions, scen)
+
+    # Base completeness is used to gate editing Bull/Bear on the frontend
+    base_assumptions = await get_assumptions(project_id, mode_t, "base")
+    base_prog = required_progress(base_assumptions, "base")
+
+    return {
+        "status": "ok",
+        "mode": mode_t,
+        "scenario": scen,
+        "required": prog,
+        "base_required": base_prog,
+        "frozen": bool(getattr(assumptions, "frozen", False)),
+        "model_version": getattr(assumptions, "model_version", None),
+        "exported_at": getattr(assumptions, "exported_at", None),
+    }
+
+
                 # Convert AssumptionCard objects to dictionaries properly
                 groups_dict: Dict[str, List[Dict[str, Any]]] = {}
                 for group_name, cards in groups.items():
