@@ -78,13 +78,19 @@ function requiredStatsFromGating(gating) {
 
   const runMutation = useMutation({
     mutationFn: async () => {
-      const res = await api.post(`/projects/${projectId}/modes/comps/run?scenario=${scenario}`);
+      const res = await api.post(
+        `/projects/${projectId}/modes/comps/run?scenario=${scenario}`,
+      );
       return res.data;
     },
     onSuccess: async () => {
       await refetchRun();
+      await refetchGating();
     },
   });
+
+  const req = useMemo(() => requiredStatsFromGating(gating), [gating]);
+  const runDisabled = !req.complete;
 
   const exportHref = useMemo(
     () => downloadUrl(`/projects/${projectId}/modes/comps/export.xlsx?scenario=${scenario}`),
