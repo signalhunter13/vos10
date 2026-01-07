@@ -84,6 +84,7 @@ export default function AssumptionsPanel({ projectId, mode }) {
       setDraft(data);
       setDirty(false);
       setSuggestions(null);
+      setSelectedSuggestionKeys(new Set());
     }
   }, [data]);
 
