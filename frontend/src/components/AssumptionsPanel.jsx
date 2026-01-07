@@ -14,6 +14,18 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import AssumptionCard from "@/components/AssumptionCard";
 
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setSuggestions(null);
+        setSelectedSuggestionKeys(new Set());
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
 const GROUP_ORDER = [
   "revenue_drivers",
   "margins_costs",
@@ -266,7 +278,7 @@ export default function AssumptionsPanel({ projectId, mode }) {
               data-testid="assumptions-lock-stats"
               className="text-xs text-slate-600"
             >
-              Locked: <span className="font-semibold">{lockStats.locked}</span>/{lockStats.total}
+              Required locked: <span className="font-semibold">{requiredStats.locked}</span>/{requiredStats.total}
             </div>
           </div>
         </div>

@@ -94,6 +94,16 @@ export default function ModeComps() {
   const req = useMemo(() => requiredStatsFromGating(gating), [gating]);
   const runDisabled = !req.complete;
 
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+        if (!runDisabled) runMutation.mutate();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [runDisabled, runMutation]);
+
   const exportHref = useMemo(
     () => downloadUrl(`/projects/${projectId}/modes/comps/export.xlsx?scenario=${scenario}`),
     [projectId],
