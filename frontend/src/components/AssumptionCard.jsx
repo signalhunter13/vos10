@@ -45,6 +45,7 @@ function triStatusBadge({ locked, requiredMissing, confidence }) {
 
 export default function AssumptionCard({
   card,
+  requiredMissing,
   onChangeValue,
   onToggleLock,
   onApplySuggestion,
