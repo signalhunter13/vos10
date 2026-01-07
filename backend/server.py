@@ -851,6 +851,24 @@ async def update_project(project_id: str, payload: ProjectUpdate) -> Project:
             for scenario in ("base", "bull", "bear"):
                 groups = build_assumptions_template(mode, new_industry)  # type: ignore[arg-type]
 
+                # Convert AssumptionCard objects to dictionaries properly
+                groups_dict: Dict[str, List[Dict[str, Any]]] = {}
+                for group_name, cards in groups.items():
+                    groups_dict[group_name] = []
+                    for card in cards:
+                        if hasattr(card, "model_dump"):
+                            groups_dict[group_name].append(card.model_dump())
+                        elif isinstance(card, dict):
+                            groups_dict[group_name].append(card)
+                        else:
+                            groups_dict[group_name].append({"key": str(card), "label": str(card), "value": str(card)})
+
+                await db.assumptions.update_one(
+                    {"project_id": project_id, "mode": mode, "scenario": scenario},
+                    {"$set": {"groups": groups_dict, "updated_at": now_iso()}},
+                    upsert=True,
+                )
+
 
 @api_router.get("/projects/{project_id}/modes/{mode}/gating")
 async def get_mode_gating(project_id: str, mode: str, scenario: Optional[str] = None) -> Dict[str, Any]:
