@@ -709,15 +709,8 @@ async def list_documents(project_id: str) -> List[DocumentMeta]:
     return [DocumentMeta(**d) for d in docs]
 
 
-@api_router.delete("/api/documents/{doc_id}")
-async def delete_document(doc_id: str) -> Dict[str, str]:
-    # Note: kept for backward compatibility; prefer /documents/{doc_id} below
-    await db.documents.delete_one({"id": doc_id})
-    return {"status": "ok"}
-
-
 @api_router.delete("/documents/{doc_id}")
-async def delete_document2(doc_id: str) -> Dict[str, str]:
+async def delete_document(doc_id: str) -> Dict[str, str]:
     await db.documents.delete_one({"id": doc_id})
     return {"status": "ok"}
 
