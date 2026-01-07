@@ -662,10 +662,19 @@ async def update_project(project_id: str, payload: ProjectUpdate) -> Project:
         new_industry = ensure_industry(updates["industry"])
         for mode in ("dcf", "comps", "multiples"):
             for scenario in ("base", "bull", "bear"):
-                groups = build_assumptions_template(mode, new_industry)
+                # Convert AssumptionCard objects to dictionaries properly
+                groups_dict = {}
+                for group_name, cards in groups.items():
+                    groups_dict[group_name] = []
+                    for card in cards:
+                        if hasattr(card, "model_dump"):
+                            groups_dict[group_name].append(card.model_dump())
+                        else:
+                            groups_dict[group_name].append(card)
+                
                 await db.assumptions.update_one(
                     {"project_id": project_id, "mode": mode, "scenario": scenario},
-                    {"$set": {"groups": json.loads(json.dumps(groups, default=str)), "updated_at": now_iso()}},
+                    {"$set": {"groups": groups_dict, "updated_at": now_iso()}},
                     upsert=True,
                 )
         # Clear runs (optional but cleaner for MVP)
