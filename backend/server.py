@@ -896,13 +896,6 @@ async def get_mode_gating(project_id: str, mode: str, scenario: Optional[str] = 
     }
 
 
-        # Clear runs (optional but cleaner for MVP)
-        await db.runs.delete_many({"project_id": project_id})
-
-    updated = await db.projects.find_one({"id": project_id}, {"_id": 0})
-    return Project(**updated)
-
-
 # =========================
 # Documents
 # =========================
