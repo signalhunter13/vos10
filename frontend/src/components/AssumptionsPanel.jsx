@@ -164,7 +164,27 @@ export default function AssumptionsPanel({ projectId, mode }) {
     setDraft((prev) => {
       const next = structuredClone(prev);
       const idx = next.groups[groupKey].findIndex((c) => c.key === cardKey);
-      if (idx >= 0) next.groups[groupKey][idx] = { ...next.groups[groupKey][idx], ...patch };
+      if (idx >= 0) {
+        const prevCard = next.groups[groupKey][idx];
+        const nextCard = { ...prevCard, ...patch };
+
+        // If analyst edits a value that was AI-suggested, mark override
+        if (
+          Object.prototype.hasOwnProperty.call(patch, "value") &&
+          prevCard?.suggested_value != null &&
+          String(patch.value) !== String(prevCard.suggested_value)
+        ) {
+          nextCard.override_by = "Analyst";
+          nextCard.source = "Override: Analyst";
+        }
+
+        // If analyst types anything (even without suggestions), mark source as analyst input
+        if (Object.prototype.hasOwnProperty.call(patch, "value") && prevCard?.suggested_value == null) {
+          nextCard.source = nextCard.source?.startsWith("Source:") ? nextCard.source : "Analyst input";
+        }
+
+        next.groups[groupKey][idx] = nextCard;
+      }
       return next;
     });
     setDirty(true);
