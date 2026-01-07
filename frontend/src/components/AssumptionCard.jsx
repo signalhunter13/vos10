@@ -147,7 +147,12 @@ export default function AssumptionCard({
           value={card.value ?? ""}
           onChange={(e) => onChangeValue(e.target.value)}
           disabled={card.locked}
-          className="h-9"
+          className={
+            [
+              "h-9",
+              requiredMissing ? "border-rose-200 focus-visible:ring-rose-200" : "",
+            ].join(" ")
+          }
         />
         <div className="flex items-center gap-2 shrink-0">
           <Switch
