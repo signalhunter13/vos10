@@ -47,13 +47,29 @@ export default function ModeDCF() {
 
   const runMutation = useMutation({
     mutationFn: async () => {
-      const res = await api.post(`/projects/${projectId}/modes/dcf/run?scenario=${scenario}`);
+      const res = await api.post(
+        `/projects/${projectId}/modes/dcf/run?scenario=${scenario}`,
+      );
       return res.data;
     },
     onSuccess: async () => {
       await refetch();
+      await refetchGating();
     },
   });
+
+  const req = useMemo(() => requiredStatsFromGating(gating), [gating]);
+  const runDisabled = !req.complete;
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+        if (!runDisabled) runMutation.mutate();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [runDisabled, runMutation]);
 
   const exportHref = useMemo(
     () => downloadUrl(`/projects/${projectId}/modes/dcf/export.xlsx?scenario=${scenario}`),
