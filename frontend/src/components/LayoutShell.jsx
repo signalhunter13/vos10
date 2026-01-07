@@ -1,7 +1,9 @@
 import React from "react";
 import { Outlet, useLocation, useParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import SideNav from "@/components/SideNav";
 import AssumptionsPanel from "@/components/AssumptionsPanel";
+import { api } from "@/lib/api";
 
 export default function LayoutShell() {
   const { projectId } = useParams();
