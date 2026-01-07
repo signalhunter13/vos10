@@ -159,7 +159,11 @@ export default function ModeComps() {
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <span>
+                  <div
+                    data-testid="comps-run-button-wrapper"
+                    className="inline-flex"
+                    style={{ pointerEvents: "auto" }}
+                  >
                     <Button
                       data-testid="comps-run-button"
                       className="rounded-full bg-[#1E3A8A] hover:bg-[#19357A]"
@@ -168,7 +172,7 @@ export default function ModeComps() {
                     >
                       Run
                     </Button>
-                  </span>
+                  </div>
                 </TooltipTrigger>
                 {runDisabled && (
                   <TooltipContent data-testid="comps-run-disabled-tooltip" className="bg-slate-900 text-white">
