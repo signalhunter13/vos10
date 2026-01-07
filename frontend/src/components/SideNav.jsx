@@ -1,6 +1,7 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
 import { Separator } from "@/components/ui/separator";
+import SystemHeader from "@/components/SystemHeader";
 
 function NavItem({ to, label, testId }) {
   return (
