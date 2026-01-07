@@ -34,7 +34,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
 
-          <Route path="/projects/:projectId" element={<LayoutShell /> সং>}>
+          <Route path="/projects/:projectId" element={<LayoutShell />}>
             <Route index element={<Navigate to="setup" replace />} />
             <Route path="setup" element={<ProjectSetup />} />
             <Route path="upload" element={<UploadHub />} />
