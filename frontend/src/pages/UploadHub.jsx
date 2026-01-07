@@ -68,8 +68,14 @@ export default function UploadHub() {
           Upload Hub
         </h1>
         <p data-testid="upload-subtitle" className="mt-2 text-base text-slate-600">
-          Upload once. Documents are available to all modes. (MVP uses manual-first entry; AI suggestions use docs as context.)
+          Upload once. Documents are available to all modes. (Manual-first entry; AI may suggest ranges.)
         </p>
+        <div
+          data-testid="upload-system-rule"
+          className="mt-3 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700"
+        >
+          AI extracts evidence; humans decide inputs.
+        </div>
       </div>
 
       <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
