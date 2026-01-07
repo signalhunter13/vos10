@@ -204,21 +204,7 @@ function requiredStatsFromGating(gating) {
         </div>
       </div>
 
-      {run?.status === "failed" && (
-        <div className="mt-6">
-          <Alert data-testid="comps-run-failed" className="border-amber-200 bg-amber-50">
-            <AlertTitle>Cannot Run</AlertTitle>
-            <AlertDescription>
-              <div className="text-sm text-slate-700">
-                {run?.validation?.notes?.[0] || "Missing required inputs."}
-              </div>
-              <div data-testid="comps-missing-locked" className="mt-2 text-xs text-slate-600">
-                Missing locked assumptions: {(run?.validation?.missing_locked || []).join(", ")}
-              </div>
-            </AlertDescription>
-          </Alert>
-        </div>
-      )}
+      {/* UI-level gating now disables Run pre-emptively. */}
 
       {run?.status === "success" && (
         <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
