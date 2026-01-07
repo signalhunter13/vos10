@@ -11,9 +11,6 @@ function fmt(x) {
   return Number(x).toLocaleString(undefined, { maximumFractionDigits: 2 });
 }
 
-export default function ModeMultiples() {
-  const { projectId } = useParams();
-
 function requiredStatsFromGating(gating) {
   const req = gating?.required;
   const total = req?.required_total ?? 0;
@@ -21,6 +18,9 @@ function requiredStatsFromGating(gating) {
   const pending = Math.max(0, total - locked);
   return { total, locked, pending, complete: req?.required_complete === true };
 }
+
+export default function ModeMultiples() {
+  const { projectId } = useParams();
 
   const scenario = "base";
 
