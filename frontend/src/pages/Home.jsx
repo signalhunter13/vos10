@@ -151,7 +151,9 @@ export default function Home() {
                             Industry: {p.industry}
                           </div>
                         </div>
-                        <div className="text-xs text-slate-500 shrink-0">Open</div>
+                        <div data-testid={`project-open-${p.id}`} className="text-xs text-slate-500 shrink-0 pointer-events-none">
+                          Open
+                        </div>
                       </div>
                     </button>
                   ))}

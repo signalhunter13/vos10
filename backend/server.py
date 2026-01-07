@@ -662,21 +662,27 @@ async def update_project(project_id: str, payload: ProjectUpdate) -> Project:
         new_industry = ensure_industry(updates["industry"])
         for mode in ("dcf", "comps", "multiples"):
             for scenario in ("base", "bull", "bear"):
+                groups = build_assumptions_template(mode, new_industry)  # type: ignore[arg-type]
+
                 # Convert AssumptionCard objects to dictionaries properly
-                groups_dict = {}
+                groups_dict: Dict[str, List[Dict[str, Any]]] = {}
                 for group_name, cards in groups.items():
                     groups_dict[group_name] = []
                     for card in cards:
                         if hasattr(card, "model_dump"):
                             groups_dict[group_name].append(card.model_dump())
-                        else:
+                        elif isinstance(card, dict):
                             groups_dict[group_name].append(card)
-                
+                        else:
+                            # Fallback: keep something serializable
+                            groups_dict[group_name].append({"key": str(card), "label": str(card), "value": str(card)})
+
                 await db.assumptions.update_one(
                     {"project_id": project_id, "mode": mode, "scenario": scenario},
                     {"$set": {"groups": groups_dict, "updated_at": now_iso()}},
                     upsert=True,
                 )
+
         # Clear runs (optional but cleaner for MVP)
         await db.runs.delete_many({"project_id": project_id})
 
