@@ -878,25 +878,6 @@ async def get_mode_gating(project_id: str, mode: str, scenario: Optional[str] = 
     }
 
 
-                # Convert AssumptionCard objects to dictionaries properly
-                groups_dict: Dict[str, List[Dict[str, Any]]] = {}
-                for group_name, cards in groups.items():
-                    groups_dict[group_name] = []
-                    for card in cards:
-                        if hasattr(card, "model_dump"):
-                            groups_dict[group_name].append(card.model_dump())
-                        elif isinstance(card, dict):
-                            groups_dict[group_name].append(card)
-                        else:
-                            # Fallback: keep something serializable
-                            groups_dict[group_name].append({"key": str(card), "label": str(card), "value": str(card)})
-
-                await db.assumptions.update_one(
-                    {"project_id": project_id, "mode": mode, "scenario": scenario},
-                    {"$set": {"groups": groups_dict, "updated_at": now_iso()}},
-                    upsert=True,
-                )
-
         # Clear runs (optional but cleaner for MVP)
         await db.runs.delete_many({"project_id": project_id})
 
