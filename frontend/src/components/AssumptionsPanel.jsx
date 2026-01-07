@@ -190,12 +190,15 @@ export default function AssumptionsPanel({ projectId, mode }) {
     setDirty(true);
   };
 
-  const applySuggestions = () => {
+  const applySelectedRanges = () => {
     if (!suggestions || !draft) return;
+    if (selectedSuggestionKeys.size === 0) return;
+
     setDraft((prev) => {
       const next = structuredClone(prev);
       Object.keys(next.groups).forEach((g) => {
         next.groups[g] = next.groups[g].map((c) => {
+          if (!selectedSuggestionKeys.has(c.key)) return c;
           const s = suggestions[c.key];
           if (!s) return c;
           // Never overwrite locked values
@@ -205,13 +208,15 @@ export default function AssumptionsPanel({ projectId, mode }) {
             suggested_min: s.suggested_min ?? c.suggested_min,
             suggested_max: s.suggested_max ?? c.suggested_max,
             confidence: s.confidence ?? c.confidence,
-            source: s.source ?? c.source,
+            // do not overwrite source if analyst already overrode
+            source: c.override_by ? c.source : s.source ?? c.source,
             suggested_value: s.suggested_value,
           };
         });
       });
       return next;
     });
+
     setDirty(true);
   };
 
