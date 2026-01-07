@@ -150,15 +150,30 @@ class Historicals(BaseModel):
 
 
 class AssumptionCard(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
     key: str
     label: str
     value: Any
     unit: str = ""
+
+    # Suggestions (never auto-lock)
     suggested_min: Optional[float] = None
     suggested_max: Optional[float] = None
     confidence: Optional[float] = None
     source: str = ""
+
+    # Human control
     locked: bool = False
+
+    # Internal metadata (drives gating + counts)
+    required: bool = False
+    materiality: Literal["high", "medium", "low"] = "medium"
+    mode: Literal["DCF", "Comps", "Multiples"] = "DCF"
+    scenario_scope: Literal["Base", "Bull", "Bear"] = "Base"
+
+    # Override marker (if analyst edits an AI-suggested value)
+    override_by: Optional[str] = None
 
 
 class AssumptionsDoc(BaseModel):
@@ -169,6 +184,12 @@ class AssumptionsDoc(BaseModel):
     mode: Mode
     scenario: Scenario
     groups: Dict[str, List[AssumptionCard]]
+
+    # Export freeze semantics
+    frozen: bool = False
+    model_version: Optional[str] = None
+    exported_at: Optional[str] = None
+
     updated_at: str = Field(default_factory=now_iso)
 
 
