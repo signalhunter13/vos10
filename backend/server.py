@@ -1662,7 +1662,7 @@ def build_dcf_workbook(project: dict, historicals: Historicals, assumptions: Ass
     ws_val["B13"] = "='Historical Financials'!F8"
 
     cell(ws_val, 14, 1, "Equity Value / Share", bold=True)
-    ws_val["B14"] = "=IFERROR(B12/B13,"")"
+    ws_val["B14"] = "=IFERROR(B12/B13,\"\")"
     ws_val["B14"].number_format = "$#,##0.00"
 
     apply_table_border(ws_val, 2, 1, 14, 1 + forecast_years)
