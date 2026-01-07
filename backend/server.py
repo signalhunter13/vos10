@@ -800,11 +800,24 @@ async def put_assumptions(
     mode_t = ensure_mode(mode)
     scen = ensure_scenario(scenario)
 
+    # Convert AssumptionCard objects to dictionaries properly
+    groups_dict = {}
+    for group_name, cards in payload.groups.items():
+        groups_dict[group_name] = []
+        for card in cards:
+            if hasattr(card, "model_dump"):
+                groups_dict[group_name].append(card.model_dump())
+            elif isinstance(card, dict):
+                groups_dict[group_name].append(card)
+            else:
+                # Handle case where card might be a string representation
+                groups_dict[group_name].append(card)
+    
     to_save = {
         "project_id": project_id,
         "mode": mode_t,
         "scenario": scen,
-        "groups": json.loads(json.dumps(payload.groups, default=lambda o: o.model_dump() if hasattr(o, "model_dump") else o)),
+        "groups": groups_dict,
         "updated_at": now_iso(),
     }
 
