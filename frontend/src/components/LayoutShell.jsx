@@ -9,6 +9,14 @@ export default function LayoutShell() {
   const { projectId } = useParams();
   const location = useLocation();
 
+  const { data: project } = useQuery({
+    queryKey: ["project", projectId],
+    queryFn: async () => {
+      const res = await api.get(`/projects/${projectId}`);
+      return res.data;
+    },
+  });
+
   const mode = (() => {
     if (location.pathname.endsWith("/dcf")) return "dcf";
     if (location.pathname.endsWith("/comps")) return "comps";
