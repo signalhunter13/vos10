@@ -137,9 +137,10 @@ export default function AssumptionsPanel({ projectId, mode }) {
       );
       return res.data;
     },
-    onSuccess: (saved) => {
+    onSuccess: async (saved) => {
       setDraft(saved);
       setDirty(false);
+      await refetchGating();
     },
   });
 
