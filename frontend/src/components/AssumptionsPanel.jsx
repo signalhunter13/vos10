@@ -15,17 +15,6 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import AssumptionCard from "@/components/AssumptionCard";
 
 
-  useEffect(() => {
-    const onKeyDown = (e) => {
-      if (e.key === "Escape") {
-        setSuggestions(null);
-        setSelectedSuggestionKeys(new Set());
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
-
 const GROUP_ORDER = [
   "revenue_drivers",
   "margins_costs",
