@@ -153,7 +153,10 @@ export default function AssumptionsPanel({ projectId, mode }) {
       return res.data;
     },
     onSuccess: (res) => {
-      if (res?.status === "ok") setSuggestions(res.suggestions);
+      if (res?.status === "ok") {
+        setSuggestions(res.suggestions);
+        setSelectedSuggestionKeys(new Set());
+      }
     },
   });
 
