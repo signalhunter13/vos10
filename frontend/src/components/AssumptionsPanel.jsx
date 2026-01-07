@@ -308,53 +308,102 @@ export default function AssumptionsPanel({ projectId, mode }) {
           )}
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <Button
-            data-testid="assumptions-save-button"
-            className="rounded-full bg-[#1E3A8A] hover:bg-[#19357A]"
-            onClick={() => saveMutation.mutate()}
-            disabled={!dirty || saveMutation.isPending || isLoading}
-          >
-            Save
-          </Button>
+        <div className="mt-4 space-y-3">
+          {/* Panel-level progress indicator (required assumptions) */}
+          <div data-testid="required-progress" className="space-y-2">
+            <div className="flex items-center justify-between gap-3">
+              <div className="text-xs font-semibold text-slate-700">
+                Assumptions Locked
+              </div>
+              <div
+                data-testid="required-progress-count"
+                className="text-xs text-slate-600"
+              >
+                {requiredStats.locked} / {requiredStats.total}
+              </div>
+            </div>
+            <Progress
+              data-testid="required-progress-bar"
+              value={requiredStats.pct}
+              className={
+                requiredStats.color === "green"
+                  ? "bg-emerald-100"
+                  : requiredStats.color === "amber"
+                    ? "bg-amber-100"
+                    : "bg-slate-200"
+              }
+            />
+            <div data-testid="required-progress-legend" className="text-[11px] text-slate-500">
+              Grey &lt;50% • Amber ≥50% • Green 100%
+            </div>
+          </div>
 
-          <Button
-            data-testid="assumptions-lockall-button"
-            variant="secondary"
-            className="rounded-full"
-            onClick={lockAll}
-            disabled={isLoading}
-          >
-            Lock All
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              data-testid="assumptions-save-button"
+              className="rounded-full bg-[#1E3A8A] hover:bg-[#19357A]"
+              onClick={() => saveMutation.mutate()}
+              disabled={!dirty || saveMutation.isPending || isLoading || isFrozen}
+            >
+              Save
+            </Button>
 
-          <Button
-            data-testid="assumptions-suggest-button"
-            variant="secondary"
-            className="rounded-full"
-            onClick={() => suggestMutation.mutate()}
-            disabled={suggestMutation.isPending || isLoading}
-          >
-            Get AI Suggestions
-          </Button>
+            <Button
+              data-testid="assumptions-lockall-button"
+              variant="secondary"
+              className="rounded-full"
+              onClick={lockAll}
+              disabled={isLoading || isFrozen || !requiredStats.fillComplete}
+            >
+              {requiredStats.fillComplete ? "Lock All (Ready)" : "Lock All (Incomplete)"}
+            </Button>
 
-          <Button
-            data-testid="assumptions-apply-suggestions-button"
-            variant="secondary"
-            className="rounded-full"
-            onClick={applySuggestions}
-            disabled={!suggestions || isLoading}
-          >
-            Apply Suggestions to Panel
-          </Button>
+            <Button
+              data-testid="assumptions-suggest-button"
+              variant="secondary"
+              className="rounded-full"
+              onClick={() => suggestMutation.mutate()}
+              disabled={suggestMutation.isPending || isLoading}
+            >
+              Generate Ranges
+            </Button>
 
-          <a
-            data-testid="assumptions-export-link"
-            href={exportHref}
-            className="inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold bg-white border border-slate-200 text-slate-900 hover:bg-slate-50"
-          >
-            Export Excel
-          </a>
+            <Button
+              data-testid="assumptions-apply-suggestions-button"
+              variant="secondary"
+              className="rounded-full"
+              onClick={applySelectedRanges}
+              disabled={!suggestions || isLoading || selectedSuggestionKeys.size === 0}
+            >
+              Apply Selected Ranges
+            </Button>
+
+            <a
+              data-testid="assumptions-export-link"
+              href={exportHref}
+              className="inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold bg-white border border-slate-200 text-slate-900 hover:bg-slate-50"
+              onClick={async (e) => {
+                // Freeze semantics for this version
+                try {
+                  await api.post(`/projects/${projectId}/modes/${mode}/freeze?scenario=${scenario}`, {});
+                  await refetchGating();
+                } catch (_) {
+                  // ignore
+                }
+              }}
+            >
+              Export Excel
+            </a>
+          </div>
+
+          {isFrozen && (
+            <div
+              data-testid="export-frozen-note"
+              className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700"
+            >
+              Model exported — assumptions frozen for this version • Model Version: {gating?.model_version || "v1.0"}
+            </div>
+          )}
         </div>
 
         {(error || saveMutation.isError) && (
