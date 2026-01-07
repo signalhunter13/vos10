@@ -102,6 +102,57 @@ def ensure_industry(industry: str) -> Industry:
     return industry  # type: ignore
 
 
+def coerce_bool(v: Any) -> bool:
+    return bool(v) is True
+
+
+def is_empty_value(v: Any) -> bool:
+    if v is None:
+        return True
+    if isinstance(v, str) and v.strip() == "":
+        return True
+    return False
+
+
+def required_progress(assumptions: AssumptionsDoc, scenario: Scenario) -> Dict[str, Any]:
+    """Compute required assumptions counts and completeness.
+
+    - required assumptions are defined per card (card.required == True)
+    - scenario_scope == 'Base' requirements apply to Bull/Bear gating as 'base-complete' rule in UI.
+    """
+    total = 0
+    locked = 0
+    filled = 0
+
+    missing_required_keys: List[str] = []
+    missing_value_keys: List[str] = []
+
+    for cards in assumptions.groups.values():
+        for c in cards:
+            if getattr(c, "required", False) is not True:
+                continue
+            total += 1
+            if not is_empty_value(getattr(c, "value", None)):
+                filled += 1
+            else:
+                missing_value_keys.append(c.key)
+            if getattr(c, "locked", False) is True:
+                locked += 1
+            else:
+                missing_required_keys.append(c.key)
+
+    return {
+        "required_total": total,
+        "required_locked": locked,
+        "required_filled": filled,
+        "missing_required_locked": missing_required_keys,
+        "missing_required_values": missing_value_keys,
+        "required_complete": (total > 0 and locked == total),
+        "required_fill_complete": (total > 0 and filled == total),
+    }
+
+
+
 # =========================
 # Schemas
 # =========================
