@@ -24,7 +24,18 @@ export default function ValuationSummary() {
   const [narrative, setNarrative] = useState("");
 
   useEffect(() => {
-    if (data?.narrative != null) setNarrative(data.narrative);
+    if (data?.narrative != null && data.narrative !== "") {
+      setNarrative(data.narrative);
+      return;
+    }
+
+    // Default editable template scaffold
+    if (data && (data?.narrative == null || data.narrative === "")) {
+      setNarrative(
+        "DCF implies an intrinsic value range of [X–Y], driven by normalized margins and steady-state utilisation assumptions.\n" +
+          "Trading comparables suggest valuation [in line / at a discount / at a premium] to peers.",
+      );
+    }
   }, [data]);
 
   const saveMutation = useMutation({
