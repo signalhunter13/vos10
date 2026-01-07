@@ -84,6 +84,12 @@ export default function AssumptionsPanel({ projectId, mode }) {
 
   useEffect(() => {
     if (data) {
+      setDraft(data);
+      setDirty(false);
+      setSuggestions(null);
+      setSelectedSuggestionKeys(new Set());
+    }
+  }, [data]);
 
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -95,13 +101,6 @@ export default function AssumptionsPanel({ projectId, mode }) {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
-
-      setDraft(data);
-      setDirty(false);
-      setSuggestions(null);
-      setSelectedSuggestionKeys(new Set());
-    }
-  }, [data]);
 
   const lockStats = useMemo(() => {
     const groups = draft?.groups || {};
