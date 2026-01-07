@@ -1494,7 +1494,7 @@ def build_dcf_workbook(project: dict, historicals: Historicals, assumptions: Ass
         cell(ws, r, 1, "Revenue", bold=True)
         for i in range(forecast_years):
             # Capacity * Util * Price
-            cell(ws, r, 2 + i, f"=B3*B4*B5".replace("B", get_column_letter(2 + i)), num_format="#,##0")
+            cell(ws, r, 2 + i, "=B3*B4*B5".replace("B", get_column_letter(2 + i)), num_format="#,##0")
         r += 1
 
     else:
