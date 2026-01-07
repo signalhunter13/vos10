@@ -162,7 +162,25 @@ export default function Historicals() {
                         data-testid={`historicals-label-${m.key}`}
                         className="font-semibold text-slate-900"
                       >
-                        {m.label}
+                        <div className="flex items-center gap-2">
+                          <span>{m.label}</span>
+                          {m.key === "revenue" ? (
+                            <span
+                              data-testid="historicals-required-revenue"
+                              className="text-[11px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-full px-2 py-0.5"
+                            >
+                              Required
+                            </span>
+                          ) : null}
+                          {m.key === "debt" || m.key === "cash" || m.key === "shares" ? (
+                            <span
+                              data-testid={`historicals-recommended-${m.key}`}
+                              className="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5"
+                            >
+                              Strongly recommended
+                            </span>
+                          ) : null}
+                        </div>
                       </TableCell>
                       {years.map((_, idx) => (
                         <TableCell key={idx}>
