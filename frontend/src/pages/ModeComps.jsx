@@ -186,13 +186,15 @@ export default function ModeComps() {
               data-testid="comps-export-link"
               href={exportHref}
               className="inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold bg-white border border-slate-200 text-slate-900 hover:bg-slate-50"
-              onClick={async () => {
+              onClick={async (e) => {
+                e.preventDefault();
                 try {
                   await api.post(`/projects/${projectId}/modes/comps/freeze?scenario=${scenario}`, {});
                   await refetchGating();
                 } catch (_) {
                   // ignore
                 }
+                window.location.href = exportHref;
               }}
             >
               Export Excel
