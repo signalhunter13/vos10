@@ -222,10 +222,16 @@ export default function AssumptionsPanel({ projectId, mode }) {
 
   const lockAll = () => {
     if (!draft) return;
+    // Conditional per requirement: only allowed when all required assumptions are filled
+    if (!requiredStats.fillComplete) return;
+
     setDraft((prev) => {
       const next = structuredClone(prev);
       Object.keys(next.groups).forEach((g) => {
-        next.groups[g] = next.groups[g].map((c) => ({ ...c, locked: true }));
+        next.groups[g] = next.groups[g].map((c) => {
+          if (c.required) return { ...c, locked: true };
+          return c;
+        });
       });
       return next;
     });
