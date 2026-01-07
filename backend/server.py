@@ -1692,7 +1692,7 @@ def build_dcf_workbook(project: dict, historicals: Historicals, assumptions: Ass
             pv_tv = f"({tv})*'DCF Valuation'!{last_col}4"
             ev = f"SUM('DCF Valuation'!B6:{last_col}6)+{pv_tv}"
             eq = f"({ev})-'DCF Valuation'!B11"
-            per = f"IFERROR(({eq})/'DCF Valuation'!B13,"")"
+            per = f"IFERROR(({eq})/'DCF Valuation'!B13,\"\")"
             ws.cell(row=3 + i, column=2 + j, value=f"={per}")
 
     apply_table_border(ws, 2, 1, 5, 4)
@@ -1718,10 +1718,10 @@ def build_comps_workbook(project: dict, peers: PeersDoc, assumptions: Assumption
         cell(ws, r, 1, p.name)
         cell(ws, r, 2, p.ev, num_format="#,##0")
         cell(ws, r, 3, p.ebitda, num_format="#,##0")
-        ws.cell(row=r, column=4, value=f"=IFERROR(B{r}/C{r},"")").number_format = "0.00x"
+        ws.cell(row=r, column=4, value=f"=IFERROR(B{r}/C{r},\"\")").number_format = "0.00x"
         cell(ws, r, 5, p.net_income, num_format="#,##0")
         cell(ws, r, 6, p.shares, num_format="#,##0")
-        ws.cell(row=r, column=7, value=f"=IFERROR((B{r}/F{r})/(E{r}/F{r}),"")").number_format = "0.00x"
+        ws.cell(row=r, column=7, value=f"=IFERROR((B{r}/F{r})/(E{r}/F{r}),\"\")").number_format = "0.00x"
         r += 1
 
     apply_table_border(ws, 3, 1, r - 1, 7)
