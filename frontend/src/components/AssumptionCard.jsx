@@ -58,6 +58,9 @@ export default function AssumptionCard({
   const confidencePct =
     card?.confidence != null ? Math.round(card.confidence * 100) : null;
 
+  const sourceLine = card?.source || "Analyst input";
+  const overrideLine = card?.override_by ? `Override: ${card.override_by}` : null;
+
   return (
     <div
       data-testid={`assumption-card-${card.key}`}
