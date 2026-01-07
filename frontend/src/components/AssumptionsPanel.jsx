@@ -272,17 +272,40 @@ export default function AssumptionsPanel({ projectId, mode }) {
         <div className="mt-4">
           <Tabs value={scenario} onValueChange={setScenario}>
             <TabsList data-testid="scenario-tabs" className="grid grid-cols-3">
-              <TabsTrigger data-testid="scenario-tab-base" value="base">
+              <TabsTrigger
+                data-testid="scenario-tab-base"
+                value="base"
+                className="data-[state=active]:bg-white data-[state=active]:shadow-sm font-semibold"
+              >
                 Base
               </TabsTrigger>
-              <TabsTrigger data-testid="scenario-tab-bull" value="bull">
+              <TabsTrigger
+                data-testid="scenario-tab-bull"
+                value="bull"
+                disabled={!baseComplete}
+                className="text-slate-500 data-[state=active]:text-slate-900"
+              >
                 Bull
               </TabsTrigger>
-              <TabsTrigger data-testid="scenario-tab-bear" value="bear">
+              <TabsTrigger
+                data-testid="scenario-tab-bear"
+                value="bear"
+                disabled={!baseComplete}
+                className="text-slate-500 data-[state=active]:text-slate-900"
+              >
                 Bear
               </TabsTrigger>
             </TabsList>
           </Tabs>
+          {!baseComplete && scenario !== "base" ? null : null}
+          {!baseComplete && (
+            <div
+              data-testid="scenario-disabled-note"
+              className="mt-2 text-xs text-slate-600"
+            >
+              Bull/Bear scenarios unlock only after Base required assumptions are complete.
+            </div>
+          )}
         </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
