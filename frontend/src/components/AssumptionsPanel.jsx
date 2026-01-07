@@ -417,6 +417,17 @@ export default function AssumptionsPanel({ projectId, mode }) {
           </div>
         )}
 
+        {saveMutation.isError && saveMutation.error?.response?.status === 409 && (
+          <div className="mt-4">
+            <Alert data-testid="assumptions-frozen-alert" className="border-slate-200 bg-slate-50">
+              <AlertTitle>Model Version Frozen</AlertTitle>
+              <AlertDescription>
+                You exported this model version. Assumptions are immutable for v1.0.
+              </AlertDescription>
+            </Alert>
+          </div>
+        )}
+
         {suggestMutation.data?.status === "error" && (
           <div className="mt-4">
             <Alert data-testid="assumptions-suggest-error-alert" variant="destructive">
