@@ -25,6 +25,16 @@ export default function ModeMultiples() {
     },
   });
 
+  const { data: gating, refetch: refetchGating } = useQuery({
+    queryKey: ["gating", projectId, "multiples", scenario],
+    queryFn: async () => {
+      const res = await api.get(
+        `/projects/${projectId}/modes/multiples/gating?scenario=${scenario}`,
+      );
+      return res.data;
+    },
+  });
+
   const runMutation = useMutation({
     mutationFn: async () => {
       const res = await api.post(`/projects/${projectId}/modes/multiples/run?scenario=${scenario}`);
