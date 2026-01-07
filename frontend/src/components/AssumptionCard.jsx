@@ -187,7 +187,7 @@ export default function AssumptionCard({
             onClick={onApplySuggestion}
             disabled={card.locked || card?.suggested_value == null}
           >
-            Apply
+            Apply Value
           </Button>
         </div>
       )}
