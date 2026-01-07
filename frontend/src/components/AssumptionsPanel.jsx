@@ -101,6 +101,33 @@ export default function AssumptionsPanel({ projectId, mode }) {
     return { total, locked };
   }, [draft]);
 
+  const requiredStats = useMemo(() => {
+    const req = gating?.required;
+    const total = req?.required_total ?? 0;
+    const locked = req?.required_locked ?? 0;
+    const filled = req?.required_filled ?? 0;
+    const pending = Math.max(0, total - locked);
+    const pct = total > 0 ? Math.round((locked / total) * 100) : 0;
+
+    const color = pct === 100 ? "green" : pct >= 50 ? "amber" : "grey";
+
+    return {
+      total,
+      locked,
+      filled,
+      pending,
+      pct,
+      color,
+      complete: req?.required_complete === true,
+      fillComplete: req?.required_fill_complete === true,
+      missingLocked: req?.missing_required_locked || [],
+      missingValues: req?.missing_required_values || [],
+    };
+  }, [gating]);
+
+  const baseComplete = gating?.base_required?.required_complete === true;
+  const isFrozen = gating?.frozen === true;
+
   const saveMutation = useMutation({
     mutationFn: async () => {
       const payload = { groups: draft.groups };
