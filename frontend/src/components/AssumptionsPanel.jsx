@@ -84,6 +84,18 @@ export default function AssumptionsPanel({ projectId, mode }) {
 
   useEffect(() => {
     if (data) {
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setSuggestions(null);
+        setSelectedSuggestionKeys(new Set());
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
       setDraft(data);
       setDirty(false);
       setSuggestions(null);
