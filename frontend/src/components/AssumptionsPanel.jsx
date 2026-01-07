@@ -324,17 +324,34 @@ export default function AssumptionsPanel({ projectId, mode }) {
                 {requiredStats.locked} / {requiredStats.total}
               </div>
             </div>
-            <Progress
+            <div
               data-testid="required-progress-bar"
-              value={requiredStats.pct}
               className={
-                requiredStats.color === "green"
-                  ? "bg-emerald-100"
-                  : requiredStats.color === "amber"
-                    ? "bg-amber-100"
-                    : "bg-slate-200"
+                [
+                  "h-2 w-full rounded-full overflow-hidden",
+                  requiredStats.color === "green"
+                    ? "bg-emerald-100"
+                    : requiredStats.color === "amber"
+                      ? "bg-amber-100"
+                      : "bg-slate-200",
+                ].join(" ")
               }
-            />
+            >
+              <div
+                data-testid="required-progress-bar-indicator"
+                className={
+                  [
+                    "h-full rounded-full",
+                    requiredStats.color === "green"
+                      ? "bg-emerald-600"
+                      : requiredStats.color === "amber"
+                        ? "bg-amber-500"
+                        : "bg-slate-500",
+                  ].join(" ")
+                }
+                style={{ width: `${requiredStats.pct}%` }}
+              />
+            </div>
             <div data-testid="required-progress-legend" className="text-[11px] text-slate-500">
               Grey &lt;50% • Amber ≥50% • Green 100%
             </div>
@@ -386,12 +403,14 @@ export default function AssumptionsPanel({ projectId, mode }) {
               className="inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold bg-white border border-slate-200 text-slate-900 hover:bg-slate-50"
               onClick={async (e) => {
                 // Freeze semantics for this version
+                e.preventDefault();
                 try {
                   await api.post(`/projects/${projectId}/modes/${mode}/freeze?scenario=${scenario}`, {});
                   await refetchGating();
                 } catch (_) {
                   // ignore
                 }
+                window.location.href = exportHref;
               }}
             >
               Export Excel
