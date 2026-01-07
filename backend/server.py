@@ -1029,8 +1029,14 @@ async def put_assumptions(
     mode_t = ensure_mode(mode)
     scen = ensure_scenario(scenario)
 
+    existing = await db.assumptions.find_one(
+        {"project_id": project_id, "mode": mode_t, "scenario": scen}, {"_id": 0}
+    )
+    if existing and bool(existing.get("frozen")) is True:
+        raise HTTPException(status_code=409, detail="Assumptions are frozen for this version. Exported model is immutable.")
+
     # Convert AssumptionCard objects to dictionaries properly
-    groups_dict = {}
+    groups_dict: Dict[str, List[Dict[str, Any]]] = {}
     for group_name, cards in payload.groups.items():
         groups_dict[group_name] = []
         for card in cards:
@@ -1039,9 +1045,8 @@ async def put_assumptions(
             elif isinstance(card, dict):
                 groups_dict[group_name].append(card)
             else:
-                # Handle case where card might be a string representation
-                groups_dict[group_name].append(card)
-    
+                groups_dict[group_name].append({"key": str(card), "label": str(card), "value": str(card)})
+
     to_save = {
         "project_id": project_id,
         "mode": mode_t,
@@ -1050,9 +1055,6 @@ async def put_assumptions(
         "updated_at": now_iso(),
     }
 
-    existing = await db.assumptions.find_one(
-        {"project_id": project_id, "mode": mode_t, "scenario": scen}, {"_id": 0}
-    )
     if existing:
         await db.assumptions.update_one({"id": existing["id"]}, {"$set": to_save})
         doc = await db.assumptions.find_one({"id": existing["id"]}, {"_id": 0})
