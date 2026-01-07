@@ -896,6 +896,10 @@ async def get_mode_gating(project_id: str, mode: str, scenario: Optional[str] = 
         "scenario": scen,
         "required": prog,
         "base_required": base_prog,
+        "frozen": bool(getattr(assumptions, "frozen", False)),
+        "model_version": getattr(assumptions, "model_version", None),
+        "exported_at": getattr(assumptions, "exported_at", None),
+    }
 
 
 @api_router.post("/projects/{project_id}/modes/{mode}/freeze")
@@ -922,18 +926,7 @@ async def freeze_mode(project_id: str, mode: str, scenario: Optional[str] = None
         upsert=True,
     )
 
-    return {
-        "status": "ok",
-        "mode": mode_t,
-        "scenario": scen,
-        "frozen": True,
-        "model_version": version,
-    }
-
-        "frozen": bool(getattr(assumptions, "frozen", False)),
-        "model_version": getattr(assumptions, "model_version", None),
-        "exported_at": getattr(assumptions, "exported_at", None),
-    }
+    return {"status": "ok", "mode": mode_t, "scenario": scen, "frozen": True, "model_version": version}
 
 
 # =========================
