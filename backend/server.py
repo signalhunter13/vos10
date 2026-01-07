@@ -869,6 +869,12 @@ async def update_project(project_id: str, payload: ProjectUpdate) -> Project:
                     upsert=True,
                 )
 
+        # Clear runs (optional but cleaner for MVP)
+        await db.runs.delete_many({"project_id": project_id})
+
+    updated = await db.projects.find_one({"id": project_id}, {"_id": 0})
+    return Project(**updated)
+
 
 @api_router.get("/projects/{project_id}/modes/{mode}/gating")
 async def get_mode_gating(project_id: str, mode: str, scenario: Optional[str] = None) -> Dict[str, Any]:
