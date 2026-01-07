@@ -1774,7 +1774,7 @@ def build_multiples_workbook(project: dict, historicals: Historicals, assumption
     cell(ws, 8, 2, ebit + da, num_format="#,##0")
 
     cell(ws, 9, 1, "EV/EBITDA", bold=True)
-    ws["B9"] = "=IFERROR(B7/B8,"")"
+    ws["B9"] = "=IFERROR(B7/B8,\"\")"
 
     apply_table_border(ws, 3, 1, 9, 2)
     return wb
