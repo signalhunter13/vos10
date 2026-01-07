@@ -37,6 +37,16 @@ export default function ModeComps() {
     },
   });
 
+  const { data: gating, refetch: refetchGating } = useQuery({
+    queryKey: ["gating", projectId, "comps", scenario],
+    queryFn: async () => {
+      const res = await api.get(
+        `/projects/${projectId}/modes/comps/gating?scenario=${scenario}`,
+      );
+      return res.data;
+    },
+  });
+
   const [draft, setDraft] = useState(null);
   const [dirty, setDirty] = useState(false);
 
