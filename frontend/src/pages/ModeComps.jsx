@@ -247,6 +247,12 @@ function requiredStatsFromGating(gating) {
             <CardTitle data-testid="peers-title">Peer Table (Manual)</CardTitle>
           </CardHeader>
           <CardContent>
+            <div
+              data-testid="peers-inline-note"
+              className="mb-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700"
+            >
+              EV is entered manually to preserve analyst judgment. P/E and EV/EBITDA are computed in Excel export.
+            </div>
             {isLoading || !draft ? (
               <div data-testid="peers-loading" className="text-sm text-slate-600">
                 Loading…
