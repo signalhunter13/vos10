@@ -694,8 +694,12 @@ def base_multiples_template() -> Dict[str, List[AssumptionCard]]:
                 value=0.0,
                 unit="$",
                 confidence=0.7,
-                source="Manual",
+                source="Analyst input",
                 locked=False,
+                required=True,
+                materiality="high",
+                mode="Multiples",
+                scenario_scope="Base",
             ),
         ],
     }
