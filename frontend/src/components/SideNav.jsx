@@ -22,10 +22,14 @@ function NavItem({ to, label, testId }) {
   );
 }
 
-export default function SideNav({ projectId }) {
+export default function SideNav({ projectId, industry }) {
+  const industryLabel = industry === "energy" ? "Energy & Power" : industry === "industrials" ? "Industrials" : "—";
+
   return (
-    <div data-testid="side-nav" className="py-6">
-      <div className="px-6">
+    <div data-testid="side-nav" className="pb-6">
+      <SystemHeader industryLabel={industryLabel} />
+
+      <div className="mt-5 px-6">
         <div className="text-xs uppercase tracking-wide text-slate-500">
           Valuation Workflow
         </div>
