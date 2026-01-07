@@ -73,19 +73,72 @@ export default function AssumptionCard({
             className="text-sm font-semibold text-slate-900"
           >
             {card.label}
+            {card?.required ? (
+              <span
+                data-testid={`assumption-required-flag-${card.key}`}
+                className="ml-2 text-[11px] font-semibold text-slate-500"
+              >
+                Required
+              </span>
+            ) : null}
           </div>
+
           <div
             data-testid={`assumption-meta-${card.key}`}
             className="mt-1 text-xs text-slate-500"
           >
             {card.unit ? <span>{card.unit}</span> : <span>—</span>}
-            {card.source ? <span className="ml-2">• {card.source}</span> : null}
-            {confidencePct != null ? (
-              <span className="ml-2">• Confidence: {confidencePct}%</span>
+          </div>
+
+          <div
+            data-testid={`assumption-source-${card.key}`}
+            className="mt-1 text-[11px] text-slate-600"
+          >
+            <span className="font-semibold">Source:</span> {sourceLine}
+            {overrideLine ? (
+              <span
+                data-testid={`assumption-override-${card.key}`}
+                className="ml-2 text-slate-700"
+              >
+                • {overrideLine}
+              </span>
             ) : null}
           </div>
+
+          {confidencePct != null ? (
+            <div
+              data-testid={`assumption-confidence-${card.key}`}
+              className="mt-1 text-[11px] text-slate-600"
+            >
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <span
+                      data-testid={`assumption-confidence-trigger-${card.key}`}
+                      className="underline decoration-dotted cursor-help"
+                    >
+                      Confidence: {confidencePct}%
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent
+                    data-testid={`assumption-confidence-tooltip-${card.key}`}
+                    className="bg-slate-900 text-white"
+                  >
+                    Confidence reflects document coverage + industry prior, not correctness.
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </div>
+          ) : null}
         </div>
-        <div className="shrink-0">{statusBadge(card.locked)}</div>
+
+        <div className="shrink-0">
+          {triStatusBadge({
+            locked: card.locked,
+            requiredMissing,
+            confidence: card.confidence,
+          })}
+        </div>
       </div>
 
       <div className="mt-3 flex items-center gap-2">
