@@ -34,7 +34,7 @@ export default function LayoutShell() {
         data-testid="left-sidenav"
         className="border-r border-slate-200/80 bg-white/70 backdrop-blur-sm"
       >
-        <SideNav projectId={projectId} />
+        <SideNav projectId={projectId} industry={project?.industry} />
       </aside>
 
       <main data-testid="main-workspace" className="px-8 py-7">
