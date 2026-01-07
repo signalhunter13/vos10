@@ -60,7 +60,7 @@ export default function ModeMultiples() {
   const req = useMemo(() => requiredStatsFromGating(gating), [gating]);
   const runDisabled = !req.complete;
 
-  React.useEffect(() => {
+  useEffect(() => {
     const onKeyDown = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
         if (!runDisabled) runMutation.mutate();
