@@ -26,6 +26,16 @@ export default function ModeDCF() {
     },
   });
 
+  const { data: gating, refetch: refetchGating } = useQuery({
+    queryKey: ["gating", projectId, "dcf", scenario],
+    queryFn: async () => {
+      const res = await api.get(
+        `/projects/${projectId}/modes/dcf/gating?scenario=${scenario}`,
+      );
+      return res.data;
+    },
+  });
+
   const runMutation = useMutation({
     mutationFn: async () => {
       const res = await api.post(`/projects/${projectId}/modes/dcf/run?scenario=${scenario}`);
