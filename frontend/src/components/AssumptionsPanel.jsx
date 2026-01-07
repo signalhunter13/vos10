@@ -65,6 +65,20 @@ export default function AssumptionsPanel({ projectId, mode }) {
     },
   });
 
+  const {
+    data: gating,
+    isLoading: gatingLoading,
+    refetch: refetchGating,
+  } = useQuery({
+    queryKey: ["gating", projectId, mode, scenario],
+    queryFn: async () => {
+      const res = await api.get(
+        `/projects/${projectId}/modes/${mode}/gating?scenario=${scenario}`,
+      );
+      return res.data;
+    },
+  });
+
   useEffect(() => {
     if (data) {
       setDraft(data);
