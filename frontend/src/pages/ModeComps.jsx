@@ -143,22 +143,64 @@ function requiredStatsFromGating(gating) {
             Maintain a peer table, lock comps assumptions (right panel), then run and export.
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <Button
-            data-testid="comps-run-button"
-            className="rounded-full bg-[#1E3A8A] hover:bg-[#19357A]"
-            onClick={() => runMutation.mutate()}
-            disabled={runMutation.isPending}
-          >
-            Run
-          </Button>
-          <a
-            data-testid="comps-export-link"
-            href={exportHref}
-            className="inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold bg-white border border-slate-200 text-slate-900 hover:bg-slate-50"
-          >
-            Export Excel
-          </a>
+        <div className="flex flex-col items-end gap-2">
+          {!req.complete && (
+            <div
+              data-testid="comps-gating-banner"
+              className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-slate-800"
+            >
+              🔒 Model locked: {req.pending} / {req.total} required assumptions pending
+            </div>
+          )}
+
+          <div className="flex items-center gap-2">
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span>
+                    <Button
+                      data-testid="comps-run-button"
+                      className="rounded-full bg-[#1E3A8A] hover:bg-[#19357A]"
+                      onClick={() => runMutation.mutate()}
+                      disabled={runMutation.isPending || runDisabled}
+                    >
+                      Run
+                    </Button>
+                  </span>
+                </TooltipTrigger>
+                {runDisabled && (
+                  <TooltipContent data-testid="comps-run-disabled-tooltip" className="bg-slate-900 text-white">
+                    Lock required assumptions to proceed
+                  </TooltipContent>
+                )}
+              </Tooltip>
+            </TooltipProvider>
+
+            <a
+              data-testid="comps-export-link"
+              href={exportHref}
+              className="inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold bg-white border border-slate-200 text-slate-900 hover:bg-slate-50"
+              onClick={async () => {
+                try {
+                  await api.post(`/projects/${projectId}/modes/comps/freeze?scenario=${scenario}`, {});
+                  await refetchGating();
+                } catch (_) {
+                  // ignore
+                }
+              }}
+            >
+              Export Excel
+            </a>
+          </div>
+
+          {gating?.frozen && (
+            <div
+              data-testid="comps-frozen-note"
+              className="text-[11px] text-slate-600"
+            >
+              Model exported — assumptions frozen for this version • Model Version: {gating?.model_version || "v1.0"}
+            </div>
+          )}
         </div>
       </div>
 
