@@ -44,6 +44,16 @@ export default function AssumptionsPanel({ projectId, mode }) {
   const [draft, setDraft] = useState(null);
   const [dirty, setDirty] = useState(false);
   const [suggestions, setSuggestions] = useState(null);
+  const [selectedSuggestionKeys, setSelectedSuggestionKeys] = useState(() => new Set());
+
+  const toggleSuggestionKey = (k, checked) => {
+    setSelectedSuggestionKeys((prev) => {
+      const next = new Set(prev);
+      if (checked) next.add(k);
+      else next.delete(k);
+      return next;
+    });
+  };
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["assumptions", projectId, mode, scenario],
