@@ -103,7 +103,11 @@ export default function ModeDCF() {
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <span>
+                  <div
+                    data-testid="dcf-run-button-wrapper"
+                    className="inline-flex"
+                    style={{ pointerEvents: "auto" }}
+                  >
                     <Button
                       data-testid="dcf-run-button"
                       className="rounded-full bg-[#1E3A8A] hover:bg-[#19357A]"
@@ -112,7 +116,7 @@ export default function ModeDCF() {
                     >
                       Run Model
                     </Button>
-                  </span>
+                  </div>
                 </TooltipTrigger>
                 {runDisabled && (
                   <TooltipContent data-testid="dcf-run-disabled-tooltip" className="bg-slate-900 text-white">
