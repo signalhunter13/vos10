@@ -17,6 +17,15 @@ function coerceNum(v) {
 
 export default function ModeComps() {
   const { projectId } = useParams();
+
+function requiredStatsFromGating(gating) {
+  const req = gating?.required;
+  const total = req?.required_total ?? 0;
+  const locked = req?.required_locked ?? 0;
+  const pending = Math.max(0, total - locked);
+  return { total, locked, pending, complete: req?.required_complete === true };
+}
+
   const scenario = "base";
 
   const { data: peersDoc, isLoading, refetch } = useQuery({
