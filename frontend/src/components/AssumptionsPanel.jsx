@@ -182,19 +182,24 @@ export default function AssumptionsPanel({ projectId, mode }) {
         const prevCard = next.groups[groupKey][idx];
         const nextCard = { ...prevCard, ...patch };
 
-        // If analyst edits a value that was AI-suggested, mark override
+        // If analyst edits a value that was AI-suggested, mark override (but keep original source)
         if (
           Object.prototype.hasOwnProperty.call(patch, "value") &&
           prevCard?.suggested_value != null &&
           String(patch.value) !== String(prevCard.suggested_value)
         ) {
           nextCard.override_by = "Analyst";
-          nextCard.source = "Override: Analyst";
+          // keep prior source (AI estimate / report citation) to preserve audit trail
+          nextCard.source = prevCard.source || "AI estimate";
         }
 
-        // If analyst types anything (even without suggestions), mark source as analyst input
-        if (Object.prototype.hasOwnProperty.call(patch, "value") && prevCard?.suggested_value == null) {
-          nextCard.source = nextCard.source?.startsWith("Source:") ? nextCard.source : "Analyst input";
+        // If analyst types anything (no prior suggestion), mark as analyst input
+        if (
+          Object.prototype.hasOwnProperty.call(patch, "value") &&
+          prevCard?.suggested_value == null
+        ) {
+          nextCard.source = "Analyst input";
+          nextCard.override_by = null;
         }
 
         next.groups[groupKey][idx] = nextCard;
