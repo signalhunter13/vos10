@@ -1,0 +1,354 @@
+import React, { useEffect, useMemo, useState } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { api, downloadUrl } from "@/lib/api";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import AssumptionCard from "@/components/AssumptionCard";
+
+const GROUP_ORDER = [
+  "revenue_drivers",
+  "margins_costs",
+  "reinvestment",
+  "working_capital",
+  "cost_of_capital",
+  "terminal_assumptions",
+  "scenario_controls",
+];
+
+const LABELS = {
+  revenue_drivers: "Revenue Drivers",
+  margins_costs: "Margins & Costs",
+  reinvestment: "Reinvestment (Capex)",
+  working_capital: "Working Capital",
+  cost_of_capital: "Cost of Capital",
+  terminal_assumptions: "Terminal Assumptions",
+  scenario_controls: "Scenario Controls",
+};
+
+function coerceValue(raw) {
+  if (raw === "") return "";
+  // Keep strings (like Terminal Method) as-is
+  if (isNaN(Number(raw))) return raw;
+  return Number(raw);
+}
+
+export default function AssumptionsPanel({ projectId, mode }) {
+  const [scenario, setScenario] = useState("base");
+  const [draft, setDraft] = useState(null);
+  const [dirty, setDirty] = useState(false);
+  const [suggestions, setSuggestions] = useState(null);
+
+  const { data, isLoading, error, refetch } = useQuery({
+    queryKey: ["assumptions", projectId, mode, scenario],
+    queryFn: async () => {
+      const res = await api.get(
+        `/projects/${projectId}/modes/${mode}/assumptions?scenario=${scenario}`,
+      );
+      return res.data;
+    },
+  });
+
+  useEffect(() => {
+    if (data) {
+      setDraft(data);
+      setDirty(false);
+      setSuggestions(null);
+    }
+  }, [data]);
+
+  const lockStats = useMemo(() => {
+    const groups = draft?.groups || {};
+    let total = 0;
+    let locked = 0;
+    Object.values(groups).forEach((cards) => {
+      cards.forEach((c) => {
+        total += 1;
+        if (c.locked) locked += 1;
+      });
+    });
+    return { total, locked };
+  }, [draft]);
+
+  const saveMutation = useMutation({
+    mutationFn: async () => {
+      const payload = { groups: draft.groups };
+      const res = await api.put(
+        `/projects/${projectId}/modes/${mode}/assumptions?scenario=${scenario}`,
+        payload,
+      );
+      return res.data;
+    },
+    onSuccess: (saved) => {
+      setDraft(saved);
+      setDirty(false);
+    },
+  });
+
+  const suggestMutation = useMutation({
+    mutationFn: async () => {
+      const res = await api.post(
+        `/projects/${projectId}/modes/${mode}/assumptions/suggest?scenario=${scenario}`,
+        {},
+      );
+      return res.data;
+    },
+    onSuccess: (res) => {
+      if (res?.status === "ok") setSuggestions(res.suggestions);
+    },
+  });
+
+  const onEditCard = (groupKey, cardKey, patch) => {
+    setDraft((prev) => {
+      const next = structuredClone(prev);
+      const idx = next.groups[groupKey].findIndex((c) => c.key === cardKey);
+      if (idx >= 0) next.groups[groupKey][idx] = { ...next.groups[groupKey][idx], ...patch };
+      return next;
+    });
+    setDirty(true);
+  };
+
+  const applySuggestions = () => {
+    if (!suggestions || !draft) return;
+    setDraft((prev) => {
+      const next = structuredClone(prev);
+      Object.keys(next.groups).forEach((g) => {
+        next.groups[g] = next.groups[g].map((c) => {
+          const s = suggestions[c.key];
+          if (!s) return c;
+          // Never overwrite locked values
+          if (c.locked) return c;
+          return {
+            ...c,
+            suggested_min: s.suggested_min ?? c.suggested_min,
+            suggested_max: s.suggested_max ?? c.suggested_max,
+            confidence: s.confidence ?? c.confidence,
+            source: s.source ?? c.source,
+            suggested_value: s.suggested_value,
+          };
+        });
+      });
+      return next;
+    });
+    setDirty(true);
+  };
+
+  const lockAll = () => {
+    if (!draft) return;
+    setDraft((prev) => {
+      const next = structuredClone(prev);
+      Object.keys(next.groups).forEach((g) => {
+        next.groups[g] = next.groups[g].map((c) => ({ ...c, locked: true }));
+      });
+      return next;
+    });
+    setDirty(true);
+  };
+
+  const exportHref = useMemo(
+    () => downloadUrl(`/projects/${projectId}/modes/${mode}/export.xlsx?scenario=${scenario}`),
+    [projectId, mode, scenario],
+  );
+
+  return (
+    <div data-testid="assumptions-panel" className="h-screen flex flex-col">
+      <div className="px-5 py-5">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <div className="text-xs uppercase tracking-wide text-slate-500">
+              Assumptions Control Panel
+            </div>
+            <div
+              data-testid="assumptions-panel-title"
+              className="mt-1 text-lg font-semibold text-slate-900"
+            >
+              {mode.toUpperCase()} — {scenario.toUpperCase()}
+            </div>
+          </div>
+
+          <div className="text-right">
+            <div
+              data-testid="assumptions-lock-stats"
+              className="text-xs text-slate-600"
+            >
+              Locked: <span className="font-semibold">{lockStats.locked}</span>/{lockStats.total}
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-4">
+          <Tabs value={scenario} onValueChange={setScenario}>
+            <TabsList data-testid="scenario-tabs" className="grid grid-cols-3">
+              <TabsTrigger data-testid="scenario-tab-base" value="base">
+                Base
+              </TabsTrigger>
+              <TabsTrigger data-testid="scenario-tab-bull" value="bull">
+                Bull
+              </TabsTrigger>
+              <TabsTrigger data-testid="scenario-tab-bear" value="bear">
+                Bear
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <Button
+            data-testid="assumptions-save-button"
+            className="rounded-full bg-[#1E3A8A] hover:bg-[#19357A]"
+            onClick={() => saveMutation.mutate()}
+            disabled={!dirty || saveMutation.isPending || isLoading}
+          >
+            Save
+          </Button>
+
+          <Button
+            data-testid="assumptions-lockall-button"
+            variant="secondary"
+            className="rounded-full"
+            onClick={lockAll}
+            disabled={isLoading}
+          >
+            Lock All
+          </Button>
+
+          <Button
+            data-testid="assumptions-suggest-button"
+            variant="secondary"
+            className="rounded-full"
+            onClick={() => suggestMutation.mutate()}
+            disabled={suggestMutation.isPending || isLoading}
+          >
+            Get AI Suggestions
+          </Button>
+
+          <Button
+            data-testid="assumptions-apply-suggestions-button"
+            variant="secondary"
+            className="rounded-full"
+            onClick={applySuggestions}
+            disabled={!suggestions || isLoading}
+          >
+            Apply Suggestions to Panel
+          </Button>
+
+          <a
+            data-testid="assumptions-export-link"
+            href={exportHref}
+            className="inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold bg-white border border-slate-200 text-slate-900 hover:bg-slate-50"
+          >
+            Export Excel
+          </a>
+        </div>
+
+        {(error || saveMutation.isError) && (
+          <div className="mt-4">
+            <Alert data-testid="assumptions-error-alert" variant="destructive">
+              <AlertTitle>Assumptions Error</AlertTitle>
+              <AlertDescription>
+                Failed to load or save assumptions. Please retry.
+              </AlertDescription>
+            </Alert>
+          </div>
+        )}
+
+        {suggestMutation.data?.status === "error" && (
+          <div className="mt-4">
+            <Alert data-testid="assumptions-suggest-error-alert" variant="destructive">
+              <AlertTitle>Suggestion Error</AlertTitle>
+              <AlertDescription>{suggestMutation.data.error}</AlertDescription>
+            </Alert>
+          </div>
+        )}
+
+        <Separator className="mt-5" />
+      </div>
+
+      <div className="flex-1 overflow-auto px-5 pb-6">
+        {isLoading || !draft ? (
+          <div data-testid="assumptions-loading" className="text-sm text-slate-600">
+            Loading assumptions…
+          </div>
+        ) : (
+          <Accordion type="multiple" className="space-y-2" defaultValue={GROUP_ORDER}>
+            {GROUP_ORDER.map((g) => (
+              <AccordionItem
+                data-testid={`assumptions-group-${g}`}
+                key={g}
+                value={g}
+                className="border border-slate-200/70 rounded-xl bg-white"
+              >
+                <AccordionTrigger
+                  data-testid={`assumptions-group-trigger-${g}`}
+                  className="px-4"
+                >
+                  <span className="text-sm font-semibold text-[#1E3A8A]">
+                    {LABELS[g]}
+                  </span>
+                </AccordionTrigger>
+                <AccordionContent className="px-4 pb-4">
+                  {draft.groups?.[g]?.length ? (
+                    <div className="space-y-3">
+                      {draft.groups[g].map((c) => {
+                        const s = suggestions?.[c.key];
+                        const enriched = s
+                          ? {
+                              ...c,
+                              suggested_min: s.suggested_min ?? c.suggested_min,
+                              suggested_max: s.suggested_max ?? c.suggested_max,
+                              confidence: s.confidence ?? c.confidence,
+                              source: s.source ?? c.source,
+                              suggested_value: s.suggested_value,
+                            }
+                          : c;
+
+                        return (
+                          <AssumptionCard
+                            key={c.key}
+                            card={enriched}
+                            onChangeValue={(v) =>
+                              onEditCard(g, c.key, { value: coerceValue(v) })
+                            }
+                            onToggleLock={(v) => onEditCard(g, c.key, { locked: v })}
+                            onApplySuggestion={() =>
+                              onEditCard(g, c.key, {
+                                value:
+                                  enriched?.suggested_value != null
+                                    ? coerceValue(enriched.suggested_value)
+                                    : c.value,
+                              })
+                            }
+                          />
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div
+                      data-testid={`assumptions-group-empty-${g}`}
+                      className="text-sm text-slate-600"
+                    >
+                      No assumptions in this section for this mode.
+                    </div>
+                  )}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        )}
+
+        <div className="h-6" />
+
+        <Button
+          data-testid="assumptions-refresh-button"
+          variant="ghost"
+          className="text-slate-600"
+          onClick={() => refetch()}
+        >
+          Refresh
+        </Button>
+      </div>
+    </div>
+  );
+}
